@@ -31,4 +31,5 @@ jobs:
           if-no-files-found: error
       - name: Status build
         if: always()
-        run: echo "Status build Launcher: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Status build Launcher: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
