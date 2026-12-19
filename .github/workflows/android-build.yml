@@ -1,0 +1,34 @@
+name: Android Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Unit test
+        run: gradle :launcher:testDebugUnitTest --stacktrace
+      - name: Lint
+        continue-on-error: true
+        run: gradle :launcher:lintDebug
+      - name: Build APK debug
+        run: gradle :launcher:assembleDebug --stacktrace
+      - name: Siapkan APK
+        run: |
+          mkdir -p dist
+          cp launcher/build/outputs/apk/debug/launcher-debug.apk dist/KOPE-Desktop-Launcher-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KOPE-Desktop-Launcher-debug
+          path: dist/KOPE-Desktop-Launcher-debug.apk
+          if-no-files-found: error
+      - name: Status build
+        if: always()
+        run: echo "Status build Launcher: ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
